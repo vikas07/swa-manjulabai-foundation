@@ -18,7 +18,7 @@ export function About() {
         <Box pt={{ base: 12, md: 16 }} pb={8}>
           <FadeIn>
             <SectionLabel>About</SectionLabel>
-            <Heading as="h1" fontSize={{ base: '3xl', md: '5xl' }} maxW="16ch" mb={4}>
+            <Heading as="h1" fontSize={{ base: '3xl', md: '5xl' }} maxW="20ch" mb={4}>
               {org.shortName}
             </Heading>
             <Text fontSize={{ base: 'lg', md: 'xl' }} color="ink.700" maxW="40rem">

@@ -35,6 +35,9 @@ export function Hero({
           w="100%"
           h="100%"
           objectFit="cover"
+          loading="eager"
+          decoding="async"
+          fetchPriority="high"
           css={{
             animation: 'kenBurns 22s ease-out forwards',
             '@keyframes kenBurns': {

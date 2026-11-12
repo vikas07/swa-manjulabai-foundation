@@ -77,6 +77,7 @@ export function ProjectCard({ project, compact }: Props) {
         objectFit="contain"
         objectPosition="top"
         loading="lazy"
+        decoding="async"
         transition="transform 0.6s ease"
         _groupHover={{ transform: 'scale(1.02)' }}
       />

@@ -76,6 +76,7 @@ export function Donate() {
           provider: result.provider,
           mode: result.mode,
         })
+        if (result.paymentId) q.set('paymentId', result.paymentId)
         navigate(`/donate/success?${q.toString()}`)
         return
       }
@@ -304,6 +305,7 @@ export function DonateSuccess() {
   const purpose = params.get('purpose')
   const name = params.get('name')
   const orderId = params.get('orderId')
+  const paymentId = params.get('paymentId')
   const mode = params.get('mode')
   const provider = params.get('provider')
 
@@ -322,7 +324,7 @@ export function DonateSuccess() {
           </Text>
           <Text color="ink.700" mb={6}>
             {provider ? `${provider} · ` : ''}
-            {orderId ? `Ref ${orderId}` : null}
+            {paymentId ? `Payment ${paymentId}` : orderId ? `Ref ${orderId}` : null}
           </Text>
           <Flex gap={3} justify="center" flexWrap="wrap">
             <OutlineDarkButton asChild>

@@ -36,39 +36,47 @@ SPA routing is handled by `vercel.json` rewrites.
 
 ## Payments (Razorpay & PayPal)
 
-Donations use a provider-agnostic `PaymentService` with adapters for Razorpay and PayPal.
+Donations use a provider-agnostic `PaymentService` with adapters for Razorpay and PayPal.  
+**Razorpay order API is implemented** at `api/create-order.ts` (Vercel serverless).
 
 | Variable | Where | Purpose |
 |----------|--------|---------|
-| `VITE_PAYMENTS_MODE` | Frontend `.env` | `demo` (default) or `live` |
-| `VITE_RAZORPAY_KEY_ID` | Frontend | Razorpay **publishable** key |
-| `VITE_PAYPAL_CLIENT_ID` | Frontend | PayPal **client** id |
-| `RAZORPAY_KEY_SECRET` | Server only | Never expose to Vite |
-| `PAYPAL_CLIENT_SECRET` | Server only | Never expose to Vite |
-
-Copy `.env.example` to `.env` and fill values when ready.
+| `VITE_PAYMENTS_MODE` | Frontend | `demo` (default) or `live` |
+| `VITE_RAZORPAY_KEY_ID` | Frontend | Razorpay **Key ID** (`rzp_test_…` / `rzp_live_…`) |
+| `RAZORPAY_KEY_ID` | Server (optional) | Same Key ID; falls back to `VITE_RAZORPAY_KEY_ID` |
+| `RAZORPAY_KEY_SECRET` | **Server only** | Razorpay **Key Secret** — never use `VITE_` |
+| `VITE_PAYPAL_CLIENT_ID` | Frontend | PayPal client id (PayPal API still stubbed) |
 
 ### Demo mode (default)
 
-With `VITE_PAYMENTS_MODE=demo` (or missing live keys), the Donate form validates input and simulates a successful checkout, then routes to `/donate/success`. UX matches live so enabling payments is config + API only.
+With `VITE_PAYMENTS_MODE=demo` (or missing live keys), checkout is simulated and goes to `/donate/success`.
 
-### Live wiring
+### Enable Razorpay (test first)
 
-1. Set `VITE_PAYMENTS_MODE=live` and the public key(s).
-2. Implement thin serverless endpoints (same origin or proxied):
+1. Create keys in [Razorpay Dashboard → API Keys](https://dashboard.razorpay.com/app/keys) (`rzp_test_…` first).
+2. In **Vercel → Project → Settings → Environment Variables**, set:
+   - `VITE_PAYMENTS_MODE` = `live`
+   - `VITE_RAZORPAY_KEY_ID` = `rzp_test_…`
+   - `RAZORPAY_KEY_SECRET` = your secret  
+   - `RAZORPAY_WEBHOOK_SECRET` = webhook secret (step 4)  
+   Apply to Production (and Preview if you want).
+3. Redeploy.
+4. In Razorpay → **Webhooks**, add:
+   - URL: `https://swamanjulabaifoundation.org/api/razorpay-webhook`
+   - Events: `payment.captured`, `payment.failed`, `order.paid`
+   - Copy the webhook secret into `RAZORPAY_WEBHOOK_SECRET` and redeploy
+5. Open `/donate`, choose Razorpay, complete a test payment.
+6. When ready for real money, replace with `rzp_live_…` keys and redeploy.
 
-**`POST /api/create-order`**
+**Confirmation flow**
 
-- Razorpay: create order with amount in paise using the **secret** key; return `{ id }`.
-- PayPal: create order; return `{ id }`.
+1. Browser Checkout → payment done  
+2. `POST /api/verify-payment` checks HMAC signature (required before success page)  
+3. `POST /api/razorpay-webhook` receives server events (source of truth for captured/failed)
 
-**`POST /api/capture-order`** (PayPal)
+Local payment testing: use `npx vercel dev` (so `/api/*` runs), not only `npm run dev`.
 
-- Capture approved `orderId`; return capture status.
-
-3. Verify payments with webhooks on the server before marking donations complete in your records.
-
-Frontend adapters live in `src/payments/` (`PaymentService.ts`, `razorpay.ts`, `paypal.ts`, `types.ts`).
+Frontend: `src/payments/`. Server: `api/create-order.ts`, `api/verify-payment.ts`, `api/razorpay-webhook.ts`.
 
 ## Content
 

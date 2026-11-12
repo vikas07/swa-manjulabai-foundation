@@ -42,6 +42,7 @@ export function GalleryGrid({ items, limit }: Props) {
               h="100%"
               objectFit="cover"
               loading="lazy"
+              decoding="async"
               transition="transform 0.5s ease"
               _groupHover={{ transform: 'scale(1.05)' }}
             />

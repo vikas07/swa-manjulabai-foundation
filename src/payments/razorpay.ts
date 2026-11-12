@@ -25,8 +25,6 @@ export async function createRazorpayOrder(
 
   const amountPaise = Math.round(input.amountInr * 100)
 
-  // Production: POST to your serverless `/api/create-order` with Razorpay secret.
-  // Never put RAZORPAY_KEY_SECRET in Vite env.
   const res = await fetch('/api/create-order', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -50,6 +48,21 @@ export async function createRazorpayOrder(
 
   const data = (await res.json()) as { id: string }
   return { orderId: data.id, amountPaise, keyId }
+}
+
+async function verifyPaymentOnServer(payload: {
+  razorpay_order_id: string
+  razorpay_payment_id: string
+  razorpay_signature: string
+}): Promise<boolean> {
+  const res = await fetch('/api/verify-payment', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  if (!res.ok) return false
+  const data = (await res.json()) as { verified?: boolean }
+  return Boolean(data.verified)
 }
 
 export async function openRazorpayCheckout(
@@ -76,12 +89,44 @@ export async function openRazorpayCheckout(
         contact: input.donorPhone,
       },
       theme: { color: '#0B3022' },
-      handler: (response: { razorpay_payment_id?: string }) => {
+      handler: async (response: {
+        razorpay_payment_id?: string
+        razorpay_order_id?: string
+        razorpay_signature?: string
+      }) => {
+        const paymentId = response.razorpay_payment_id
+        const orderId = response.razorpay_order_id || order.orderId
+        const signature = response.razorpay_signature
+
+        if (!paymentId || !signature) {
+          resolve({
+            status: 'error',
+            provider: 'razorpay',
+            message: 'Payment completed but confirmation data was missing',
+          })
+          return
+        }
+
+        const verified = await verifyPaymentOnServer({
+          razorpay_order_id: orderId,
+          razorpay_payment_id: paymentId,
+          razorpay_signature: signature,
+        })
+
+        if (!verified) {
+          resolve({
+            status: 'error',
+            provider: 'razorpay',
+            message: 'Payment could not be verified. Contact us with your payment reference.',
+          })
+          return
+        }
+
         resolve({
           status: 'success',
           provider: 'razorpay',
-          orderId: order.orderId,
-          paymentId: response.razorpay_payment_id,
+          orderId,
+          paymentId,
           mode: 'live',
           amountInr: input.amountInr,
           purpose: input.purpose,
