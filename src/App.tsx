@@ -7,6 +7,7 @@ import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { PageLoader } from './components/PageLoader'
 import { ScrollToTop } from './components/ScrollToTop'
+import { Seo } from './components/Seo'
 import { Provider } from './components/ui/provider'
 
 const Home = lazy(() => import('./pages/Home').then((m) => ({ default: m.Home })))
@@ -25,6 +26,7 @@ export default function App() {
       <ErrorBoundary>
         <BrowserRouter>
           <ScrollToTop />
+          <Seo />
           <Flex direction="column" minH="100dvh">
             <Header />
             <Box as="main" flex="1">

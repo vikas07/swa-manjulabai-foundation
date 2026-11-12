@@ -25,7 +25,7 @@ npm run preview
 ## Live links
 
 - **GitHub:** https://github.com/vikas07/swa-manjulabai-foundation
-- **Vercel (production):** https://personal-ten-lemon-54.vercel.app  
+- **Site:** https://swamanjulabaifoundation.org  
   Project: `swa-manjulabai-foundation` (connected to the GitHub repo — pushes to `main` auto-deploy)
 
 ### Custom domain (`swamanjulabaifoundation.org`)
@@ -33,6 +33,25 @@ npm run preview
 In the [Vercel project → Settings → Domains](https://vercel.com/vikas07s-projects/swa-manjulabai-foundation/settings/domains), add `swamanjulabaifoundation.org` and point DNS as Vercel instructs.
 
 SPA routing is handled by `vercel.json` rewrites.
+
+## SEO (Google)
+
+Built-in:
+
+- Unique **title + meta description** per route (`src/seo/site.ts` + `Seo` component)
+- **Canonical**, Open Graph, Twitter cards, `og-image.jpg`
+- **JSON-LD** NGO / WebSite / WebPage schema
+- `/robots.txt` and `/sitemap.xml`
+- `/donate/success` is `noindex`
+
+After deploy, in [Google Search Console](https://search.google.com/search-console):
+
+1. Add property `https://swamanjulabaifoundation.org`
+2. Verify (DNS TXT or HTML meta)
+3. Submit sitemap: `https://swamanjulabaifoundation.org/sitemap.xml`
+4. Use URL Inspection on `/` and key pages
+
+Note: this is a client-rendered SPA. Google can render JS, but for maximum SEO strength later you can add prerender/SSR.
 
 ## Payments (Razorpay & PayPal)
 

@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+Disallow: /donate/success
+Disallow: /api/
+
+Sitemap: https://swamanjulabaifoundation.org/sitemap.xml
