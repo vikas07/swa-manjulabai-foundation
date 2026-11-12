@@ -51,7 +51,7 @@ export const galleryItems: GalleryItem[] = [
 ]
 
 /** Strong daylight / outreach images for home hero and teasers */
-export const heroImage = '/gallery/community-01.jpg'
+export const heroImage = '/gallery/nutrition-03.jpg'
 export const homeTeaserImages = [
   '/gallery/outreach-01.jpg',
   '/gallery/vocational-01.jpg',
