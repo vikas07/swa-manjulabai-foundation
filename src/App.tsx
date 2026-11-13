@@ -1,5 +1,6 @@
 import { Box, Flex } from '@chakra-ui/react'
 import { Analytics } from '@vercel/analytics/react'
+import { SpeedInsights } from '@vercel/speed-insights/react'
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { ErrorBoundary } from './components/ErrorBoundary'
@@ -48,6 +49,7 @@ export default function App() {
             <Footer />
           </Flex>
           <Analytics />
+          <SpeedInsights />
         </BrowserRouter>
       </ErrorBoundary>
     </Provider>
